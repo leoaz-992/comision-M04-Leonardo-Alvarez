@@ -1,6 +1,20 @@
 const { param, body } = require("express-validator");
 const User = require("../models/mongoose/UsuarioModel.js");
 const Post = require("../models/mongoose/postModel.js");
+const { IMAGE_URL_REGEX } = require("../config/upload.js");
+
+// Acepta una URL externa o una ruta local generada por la subida de imágenes.
+const isValidImageReference = (value) => {
+  if (typeof value !== "string" || value.length === 0) return false;
+  if (IMAGE_URL_REGEX.test(value)) return true;
+
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 const numberOfValidCharacters = {
   MIN: 3,
@@ -65,8 +79,8 @@ const postFieldValidations = [
   body("imageURL")
     .trim()
     .optional({ checkFalsy: true })
-    .isURL()
-    .withMessage("invalid url"),
+    .custom(isValidImageReference)
+    .withMessage("La imagen debe ser una URL válida o una imagen subida."),
 ];
 
 //valida al editar un post
@@ -120,8 +134,8 @@ const editPostFieldValidations = [
   body("imageURL")
     .trim()
     .optional({ checkFalsy: true })
-    .isURL()
-    .withMessage("invalid url"),
+    .custom(isValidImageReference)
+    .withMessage("La imagen debe ser una URL válida o una imagen subida."),
 ];
 
 const deletePostValidation = [

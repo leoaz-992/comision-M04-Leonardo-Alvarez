@@ -9,6 +9,7 @@ const {
   deletePostValidation,
 } = require("../middlewares/post.middleware.js");
 const auth = require("../middlewares/auth.middleware.js");
+const { uploadImage } = require("../middlewares/upload.middleware.js");
 
 const {
   getAllPosts,
@@ -37,6 +38,7 @@ postRoutes.get(
 postRoutes.post(
   "/post",
   auth,
+  uploadImage,
   postFieldValidations,
   validErrorManager,
   createPost
@@ -46,6 +48,7 @@ postRoutes.post(
 postRoutes.put(
   "/post",
   auth,
+  uploadImage,
   editPostFieldValidations,
   validErrorManager,
   editPost

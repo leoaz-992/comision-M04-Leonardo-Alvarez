@@ -9,8 +9,11 @@ const userRoutes = require("./routes/usuarioRoutes.js");
 const autenticacionRouter = require("./routes/autenticacionRoutes.js");
 const postRoutes = require("./routes/postRoutes.js");
 const commentRoutes = require("./routes/commentRoutes.js");
+const { UPLOAD_DIR, ensureUploadDir } = require("./config/upload.js");
 
 const app = express();
+
+ensureUploadDir();
 
 const FRONTEND_URL = process.env.FRONTEND_URL;
 
@@ -23,6 +26,15 @@ app.use(
   cors( {
     credentials: true,
     origin: FRONTEND_URL,
+  })
+);
+
+// Imágenes subidas por los usuarios
+app.use(
+  "/uploads",
+  express.static(UPLOAD_DIR, {
+    dotfiles: "deny",
+    maxAge: "1d",
   })
 );
 

@@ -2,6 +2,10 @@ const { model } = require("mongoose");
 const PostModel = require("../../models/mongoose/postModel.js");
 const User = require("../../models/mongoose/UsuarioModel.js");
 const Comment = require("../../models/mongoose/comentarioModel.js");
+const {
+  saveImage,
+  deleteLocalImage,
+} = require("../../utils/imageStorage.js");
 
 const PostsController = {};
 
@@ -83,20 +87,37 @@ PostsController.getPost = async (req, res) => {
 
 // Crear Post
 PostsController.createPost = async (req, res) => {
+  const { title, description, imageURL, autor } = req.body;
+  let savedImage = null;
+
   try {
-    const { title, description, imageURL, autor } = req.body;
+    let finalImageURL = imageURL;
+
+    // Si se subió un archivo, tiene prioridad sobre la URL.
+    if (req.imageFile) {
+      savedImage = await saveImage(req.imageFile);
+      finalImageURL = savedImage.imageURL;
+    }
 
     const newPost = new PostModel({
       autor: autor,
       title: title,
       description: description,
-      imageURL: imageURL,
+      imageURL: finalImageURL,
     });
 
     await newPost.save();
 
-    return res.json({ mensaje: "Post creado con éxito" });
+    return res.json({
+      mensaje: "Post creado con éxito",
+      imageURL: finalImageURL,
+    });
   } catch (error) {
+    // Si la imagen ya se guardó pero falló el guardado del post, se limpia.
+    if (savedImage) {
+      await deleteLocalImage(savedImage.imageURL);
+    }
+
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar crear el post",
       error: error,
@@ -106,8 +127,10 @@ PostsController.createPost = async (req, res) => {
 
 // Editar Post
 PostsController.editPost = async (req, res) => {
+  let savedImage = null;
+
   try {
-    if (req.body.autor !== req.user.id) {
+    if (String(req.body.autor) !== String(req.user.id)) {
       return res
         .status(403)
         .json({ mensaje: "No puedes editar el post si no eres el autor." });
@@ -115,14 +138,40 @@ PostsController.editPost = async (req, res) => {
 
     const { id, title, description, imageURL } = req.body;
 
+    const postFound = await PostModel.findById(id);
+
+    if (!postFound) {
+      return res.status(404).json({ mensaje: "No se encontró el post." });
+    }
+
+    // Si no llega una imagen nueva ni una URL, se conserva la imagen actual.
+    let finalImageURL = imageURL || postFound.imageURL;
+
+    if (req.imageFile) {
+      savedImage = await saveImage(req.imageFile);
+      finalImageURL = savedImage.imageURL;
+    }
+
     await PostModel.findByIdAndUpdate(id, {
       title: title,
       description: description,
-      imageURL: imageURL,
+      imageURL: finalImageURL,
     });
 
-    return res.json({ mensaje: "Post actualizado con éxito" });
+    // Solo se borra la imagen anterior si realmente fue reemplazada.
+    if (savedImage && postFound.imageURL !== finalImageURL) {
+      await deleteLocalImage(postFound.imageURL);
+    }
+
+    return res.json({
+      mensaje: "Post actualizado con éxito",
+      imageURL: finalImageURL,
+    });
   } catch (error) {
+    if (savedImage) {
+      await deleteLocalImage(savedImage.imageURL);
+    }
+
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar editar el Post",
       error: error,
@@ -135,9 +184,16 @@ PostsController.deletePost = async (req, res) => {
   try {
     const { postId } = req.params;
 
+    const postFound = await PostModel.findById(postId);
+
     await Comment.deleteMany({ post: postId });
 
     await PostModel.findByIdAndDelete(postId);
+
+    // Se borra también el archivo local asociado, si existe.
+    if (postFound) {
+      await deleteLocalImage(postFound.imageURL);
+    }
 
     return res.json({ mensaje: "Post eliminado con éxito" });
   } catch (error) {
