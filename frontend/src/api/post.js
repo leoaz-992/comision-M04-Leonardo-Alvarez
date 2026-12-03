@@ -26,14 +26,8 @@ export const getAllPostsOfAutorRequest = async (username) => {
   }
 };
 
-export const createPostRequest = async (content) => {
-  try {
-    const res = await axios.post(`/post`, content);
-    return res;
-  } catch (error) {
-    return error;
-  }
-};
+// Acepta un objeto JSON o un FormData (cuando se sube una imagen).
+export const createPostRequest = (content) => axios.post(`/post`, content);
 
 export const editPostRequest = (content) => axios.put(`/post`, content);
 

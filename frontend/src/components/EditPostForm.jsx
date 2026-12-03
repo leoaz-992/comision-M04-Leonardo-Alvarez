@@ -1,7 +1,6 @@
 import { Form, Button, Alert } from "react-bootstrap";
 import Image from 'react-bootstrap/Image';
 
-
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from 'react';
 import { useForm } from "react-hook-form";
@@ -9,6 +8,12 @@ import {useAuth} from "../context/authContext";
 import { usePost } from "../context/postContext";
 import {Message} from "./Message";
 import ButtonClose from "./ButtonClose";
+import { resolveImageUrl } from "../api/axios";
+import {
+  MAX_FILE_SIZE,
+  ALLOWED_IMAGE_TYPES,
+  IMAGE_ACCEPT,
+} from "../config/images.js";
 
 
 // eslint-disable-next-line react/prop-types
@@ -20,7 +25,8 @@ function EditPostForm({idPost}) {
   const {post,getOnePost, errorPost, updatePost} = usePost();
   const navigate = useNavigate();
   const [message,setMessage]=useState("")
-  const [show, setShow] = useState(true);
+  const [formError, setFormError] = useState("")
+  const [preview, setPreview] = useState("")
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -29,7 +35,17 @@ function EditPostForm({idPost}) {
     fetchPost();
 }, [idPost]);
 
-useEffect(() => {
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },  
+  } = useForm();
+
+  const imageFile = watch("image")?.[0];
+
+  useEffect(() => {
     
     if (post) {
         setValue('title', post.title);
@@ -38,26 +54,56 @@ useEffect(() => {
     }
 }, [post]);
 
-  // eslint-disable-next-line no-unused-vars
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors },  
-  } = useForm();
+  // Vista previa de la nueva imagen elegida.
+  useEffect(() => {
+    if (!imageFile) {
+      setPreview("");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(imageFile);
+    setPreview(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [imageFile]);
 
 
   const submitPost = async (data) => {
+    setFormError("");
+
     if(post.autorName._id!== user.id){
-      setMessage("No puedes modificar este post.")
+      setFormError("No puedes modificar este post.")
       return
     }
+
+    const file = data.image?.[0];
+
+    // Validación en el cliente para dar feedback inmediato.
+    if (file) {
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        setFormError("Formato no permitido. Usá JPG, JPEG, WebP o PNG.");
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        setFormError("La imagen supera el límite de 5 MB.");
+        return;
+      }
+    }
+
+    const formData = new FormData();
+    formData.append("id", idPost);
+    formData.append("autor", post.autorName._id);
+    formData.append("title", data.title);
+    formData.append("description", data.description);
+
+    if (file) {
+      formData.append("image", file);
+    } else {
+      formData.append("imageURL", data.imageURL?.trim() || post.imageURL || "");
+    }
+
     try {
-      const res = await updatePost({
-        ...data,
-        id: idPost,
-        autor:post.autorName._id
-      });
+      const res = await updatePost(formData);
       if(res?.status === 200){
         setMessage(""); 
         setMessage(res?.data.mensaje);
@@ -67,7 +113,7 @@ useEffect(() => {
       }
     } catch (error) {
       console.log(error)
-      setMessage(error.mensaje)
+      setFormError("No se pudo actualizar la publicación.")
     }
   };
   
@@ -76,7 +122,8 @@ useEffect(() => {
   return (
     <>
       {errorPost.length!=0?(<Message message={errorPost[0]}/>):("")}
-      {message?(<Alert variant="success" onClose={() => setShow(false)} dismissible>
+      {formError?(<Message message={formError}/>):("")}
+      {message?(<Alert variant="success" onClose={() => setMessage("")} dismissible>
         <Alert.Heading>{message}</Alert.Heading>
   
       </Alert>):("")}
@@ -100,18 +147,41 @@ useEffect(() => {
           <p className="text-danger">Ingrese una descripcion.</p>
         )}
         </Form.Group>
-          {post?(
+          {post?.imageURL?(
           <div>
-            <h6 className="form-label">Imagen de la publicacion</h6>
-            <Image className="p-2" src={post?.imageURL} fluid thumbnail />
+            <h6 className="form-label">Imagen actual</h6>
+            <Image
+              className="p-2"
+              src={resolveImageUrl(post.imageURL)}
+              fluid
+              thumbnail
+              style={{ maxHeight: "240px", objectFit: "contain" }}
+            />
           </div>
           ):("")}
+        <Form.Group className="mb-3" controlId="image">
+          <Form.Label>Reemplazar imagen:</Form.Label>
+          <Form.Control
+            type="file"
+            accept={IMAGE_ACCEPT}
+            {...register("image")}
+          />
+          <Form.Text className="text-muted">
+            Formatos: JPG, JPEG, WebP o PNG. Máximo 5 MB. Si no elegís un archivo, se conserva la imagen actual.
+          </Form.Text>
+          {preview && (
+            <Image
+              src={preview}
+              thumbnail
+              fluid
+              className="mt-3"
+              style={{ maxHeight: "240px", objectFit: "contain" }}
+            />
+          )}
+        </Form.Group>
         <Form.Group className="mb-3" controlId="imageURL">
-          <Form.Label>URL de la imagen:</Form.Label>
-          <Form.Control type="text" placeholder="Ingrese la url de una imagen." {...register("imageURL")} />
-          {errors.description && (
-          <p className="text-danger">Ingrese una imagen</p>
-        )}
+          <Form.Label>O pegá la URL de una imagen:</Form.Label>
+          <Form.Control type="text" placeholder="https://..." {...register("imageURL")} />
         </Form.Group>
         <div className="d-grid gap-2 mt-5">
           <Button variant="outline-success" type="Submit" size="lg"> Editar publicacion</Button>

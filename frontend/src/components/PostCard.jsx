@@ -1,6 +1,7 @@
 import { Card} from 'react-bootstrap';
 import Image from 'react-bootstrap/Image';
 import { Link } from "react-router-dom";
+import { resolveImageUrl } from "../api/axios";
 import{ useAuth } from '../context/authContext';
 import { usePost } from'../context/postContext';
 import ComentsCard from './ComentsCard';
@@ -17,7 +18,6 @@ function Post({post}) {
   //los datos del post
   // eslint-disable-next-line react/prop-types
   const postId = post._id;
-  // eslint-disable-next-line react/prop-types
   
   const commentsOfPost = comments.filter(item => item?.post?._id === postId);
 
@@ -38,7 +38,7 @@ function Post({post}) {
   const description= post.description;
 
   // eslint-disable-next-line react/prop-types
-  const imagePost = post?.imageURL
+  const imagePost = resolveImageUrl(post?.imageURL)
 
   // eslint-disable-next-line react/prop-types
   const autorPost= post?.autorData?.userName;

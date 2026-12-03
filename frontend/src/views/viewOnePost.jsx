@@ -2,6 +2,7 @@ import { useParams} from "react-router-dom"
 import { Card} from 'react-bootstrap';
 import Image from 'react-bootstrap/Image';
 import { usePost } from "../context/postContext";
+import { resolveImageUrl } from "../api/axios";
 import { useEffect } from "react";
 import { useAuth } from "../context/authContext";
 import ComentsCard from "../components/ComentsCard";
@@ -32,7 +33,6 @@ function ViewOnePost() {
 
   if (post) {
    datePost =
-  // eslint-disable-next-line react/prop-types
   new Date(post.createdAt).toLocaleDateString("en-US", {
     weekday: "long",
     year: "numeric",
@@ -42,12 +42,9 @@ function ViewOnePost() {
     hour:"numeric",
     minute:"numeric"
   })
-  // eslint-disable-next-line react/prop-types
    title= post.title;
-  // eslint-disable-next-line react/prop-types
    description= post.description;
 
-  // eslint-disable-next-line react/prop-types
    autorPost= post?.autorData?.userName;
   }
 
@@ -62,7 +59,7 @@ function ViewOnePost() {
       <div className="pe-2"><ButtonClose textOverlay="Cerrar"/></div>
       </Card.Header>
       <Card.Body>
-        <Image className="p-2" src={post.imageURL} fluid />
+        <Image className="p-2" src={resolveImageUrl(post.imageURL)} fluid />
         <Card.Title className='fw-bolder fs-3'>{title}</Card.Title>
         <Card.Text className='fw-lighter ps-2 mb-0'>
         {description}

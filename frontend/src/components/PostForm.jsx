@@ -1,4 +1,5 @@
 import { Form, Button, Alert } from "react-bootstrap";
+import Image from "react-bootstrap/Image";
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from 'react';
 import { useForm } from "react-hook-form";
@@ -6,63 +7,89 @@ import {useAuth} from "../context/authContext";
 import { usePost } from "../context/postContext";
 import {Message} from "./Message";
 import ButtonClose from "./ButtonClose";
+import {
+  MAX_FILE_SIZE,
+  ALLOWED_IMAGE_TYPES,
+  IMAGE_ACCEPT,
+} from "../config/images.js";
 
-
-// eslint-disable-next-line react/prop-types
 function PostForm() {
   const { user } = useAuth();
   const {createPost, errorPost} = usePost();
-  const [show, setShow] = useState(true);
   const [message,setMessage]=useState("")
+  const [formError, setFormError] = useState("")
+  const [preview, setPreview] = useState("")
 
   const navigate = useNavigate();
 
-
-
-
-
-
-  // eslint-disable-next-line no-unused-vars
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },  
   } = useForm();
 
+  const imageFile = watch("image")?.[0];
+
+  // Vista previa del archivo elegido.
+  useEffect(() => {
+    if (!imageFile) {
+      setPreview("");
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(imageFile);
+    setPreview(objectUrl);
+
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [imageFile]);
+
   const submitPost = async (data) => {
+    setFormError("");
+    const file = data.image?.[0];
+
+    // Validación en el cliente para dar feedback inmediato.
+    if (file) {
+      if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+        setFormError("Formato no permitido. Usá JPG, JPEG, WebP o PNG.");
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        setFormError("La imagen supera el límite de 5 MB.");
+        return;
+      }
+    }
+
+    const formData = new FormData();
+    formData.append("title", data.title);
+    formData.append("description", data.description);
+    formData.append("autor", user.id);
+
+    if (file) {
+      formData.append("image", file);
+    } else if (data.imageURL?.trim()) {
+      formData.append("imageURL", data.imageURL.trim());
+    }
+
     try {
-      const res = await createPost({...data,
-      autor:user.id});
-      setMessage(""); 
-      setMessage(res.data.mensaje);
-      setTimeout(() => {
-        navigate('/'); // Navega a la página de inicio
-      }, 600);
+      const res = await createPost(formData);
+      if (res?.status === 200) {
+        setMessage("");
+        setMessage(res.data.mensaje);
+        setTimeout(() => {
+          navigate('/'); // Navega a la página de inicio
+        }, 600);
+      }
     } catch (error) {
       console.log(error);
-    
     }
   };
-
-  useEffect(() => {
-    if (!message) {
-      // Oculta el alerta inmediatamente
-      setShow(false);
-  
-      // Muestra el alerta después de un breve retraso
-      const timeoutId = setTimeout(() => {
-        setShow(true);
-      }, 500);  // Puedes ajustar este valor según tus necesidades
-  
-      // Limpia el temporizador si el componente se desmonta
-      return () => clearTimeout(timeoutId);
-    }
-  }, [message]);
 
   return (
     <>
       {errorPost.length!=0?(<Message message={errorPost[0]}/>):("")}
-      {message?(<Alert variant="success" onClose={() => setShow(false)} dismissible>
+      {formError?(<Message message={formError}/>):("")}
+      {message?(<Alert variant="success" onClose={() => setMessage("")} dismissible>
         <Alert.Heading>{message}</Alert.Heading>
   
       </Alert>):("")}
@@ -86,12 +113,29 @@ function PostForm() {
           <p className="text-danger">Ingrese una descripcion.</p>
         )}
         </Form.Group>
+        <Form.Group className="mb-3" controlId="image">
+          <Form.Label>Imagen de la publicacion:</Form.Label>
+          <Form.Control
+            type="file"
+            accept={IMAGE_ACCEPT}
+            {...register("image")}
+          />
+          <Form.Text className="text-muted">
+            Formatos: JPG, JPEG, WebP o PNG. Máximo 5 MB.
+          </Form.Text>
+          {preview && (
+            <Image
+              src={preview}
+              thumbnail
+              fluid
+              className="mt-3"
+              style={{ maxHeight: "240px", objectFit: "contain" }}
+            />
+          )}
+        </Form.Group>
         <Form.Group className="mb-3" controlId="imageURL">
-          <Form.Label>imagen URL:</Form.Label>
-          <Form.Control type="text" placeholder="Ingrese la url de una imagen." {...register("imageURL")} />
-          {errors.description && (
-          <p className="text-danger">Ingrese una imagen</p>
-        )}
+          <Form.Label>O pegá la URL de una imagen:</Form.Label>
+          <Form.Control type="text" placeholder="https://..." {...register("imageURL")} />
         </Form.Group>
         <div className="d-grid gap-2 mt-5">
           <Button variant="outline-success" type="Submit" size="lg"> Crear publicacion</Button>

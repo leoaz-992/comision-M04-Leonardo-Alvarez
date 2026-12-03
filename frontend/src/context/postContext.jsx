@@ -12,6 +12,14 @@ import { getAllCommentsRequest,
 
 const PostContext = createContext();
 
+// Normaliza los errores del backend a un array de mensajes.
+const getErrorMessage = (error, fallback) => {
+  const message = error?.response?.data?.mensaje;
+  if (Array.isArray(message)) return message;
+  if (typeof message === "string") return [message];
+  return [fallback];
+};
+
 export const usePost = () => {
   const context = useContext(PostContext);
   if (!context) throw new Error("usePost must be used within a PostProvider");
@@ -73,7 +81,8 @@ export function PostProvider({ children }) {
       }
       return onePost.data
     } catch (error) {
-      setErrorPost(error.response.data.mensaje)
+      setErrorPost(getErrorMessage(error, "No se pudo obtener la publicación."))
+      return null;
     }
   }
 
@@ -81,11 +90,11 @@ export function PostProvider({ children }) {
   const createPost = async (post) => {
     try {
       const res = await createPostRequest(post);
+      setErrorPost([]);
       return res;
     } catch (error) {
-      console.log(error.response);
-      setErrorPost(error.response.data.mensaje)
-      return error.response.data.mensaje;
+      setErrorPost(getErrorMessage(error, "No se pudo crear la publicación."))
+      return null;
     }
   };
 
@@ -93,10 +102,11 @@ export function PostProvider({ children }) {
   const updatePost = async (postedit) => {
     try {
       const  resp = await editPostRequest(postedit)
+      setErrorPost([]);
       return resp
     } catch (error) {
-      setErrorPost(error.response.data.mensaje)
-      return error.response
+      setErrorPost(getErrorMessage(error, "No se pudo actualizar la publicación."))
+      return null
     }
   };
 

@@ -2,6 +2,7 @@ import { Card, Button } from 'react-bootstrap';
 import Image from 'react-bootstrap/Image';
 import ComentsCard from './ComentsCard';
 import { Link } from "react-router-dom";
+import { resolveImageUrl } from "../api/axios";
 import { usePost } from'../context/postContext'
 
 // eslint-disable-next-line react/prop-types
@@ -11,7 +12,6 @@ function PostPerfil({post , deletePostid}) {
   //los datos del post
   // eslint-disable-next-line react/prop-types
   const postId = post._id;
-  // eslint-disable-next-line react/prop-types
   const commentsOfPost = comments.filter(item => item.post && item.post._id === postId);
 
   const deletePost=()=>{
@@ -35,11 +35,10 @@ function PostPerfil({post , deletePostid}) {
   // eslint-disable-next-line react/prop-types
   const description= post.description;
 
-  // eslint-disable-next-line react/prop-types
   //const autorPost= post?.autorData?.userName;
 
   // eslint-disable-next-line react/prop-types
-  const imagePost = post?.imageURL
+  const imagePost = resolveImageUrl(post?.imageURL)
 
   return (
     
