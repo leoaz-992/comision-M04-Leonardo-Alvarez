@@ -8,6 +8,9 @@ const {
   editPasswordFieldValidations,
 } = require("../middlewares/user.middleware.js");
 const {
+  csrfProtection,
+} = require("../middlewares/csrf.middleware.js");
+const {
   editUser,
   editPasswordUser,
   deleteUser,
@@ -17,6 +20,7 @@ const {
 userRoutes.patch(
   "/usuario",
   auth,
+  csrfProtection,
   editPasswordFieldValidations,
   validErrorManager,
   editPasswordUser
@@ -25,11 +29,12 @@ userRoutes.patch(
 userRoutes.put(
   "/usuario",
   auth,
+  csrfProtection,
   editUserFieldValidations,
   validErrorManager,
   editUser
 );
 // Eliminar usuario (siempre sobre la cuenta del token)
-userRoutes.delete("/usuario", auth, deleteUser);
+userRoutes.delete("/usuario", auth, csrfProtection, deleteUser);
 
 module.exports = userRoutes;

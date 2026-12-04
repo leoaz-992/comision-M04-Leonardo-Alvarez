@@ -1,8 +1,10 @@
 const jwt = require("jsonwebtoken");
+const { SESSION_COOKIE_NAME } = require("../config/session.js");
+
 const TOKEN_SECRET_KEY = process.env.JWT_SECRET_KEY;
 
 const auth = (req, res, next) => {
-  const { token } = req.cookies;
+  const token = req.cookies?.[SESSION_COOKIE_NAME];
   try {
     if (!token) {
       return res
@@ -17,7 +19,7 @@ const auth = (req, res, next) => {
       next();
     });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: "Error al validar la sesión." });
   }
 };
 module.exports = auth;

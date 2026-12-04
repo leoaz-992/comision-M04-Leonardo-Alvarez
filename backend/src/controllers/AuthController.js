@@ -2,11 +2,16 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const User = require("../models/mongoose/UsuarioModel.js");
 const createAccessToken = require("../config/jwt.js");
+const {
+  SESSION_COOKIE_NAME,
+  getSessionCookieOptions,
+  getClearSessionCookieOptions,
+  deriveCsrfToken,
+} = require("../config/session.js");
 
 const AutenticacionController = {};
 
 const TOKEN_SECRET_KEY = process.env.JWT_SECRET_KEY;
-const FRONTEND_URL = process.env.FRONTEND_URL;
 
 AutenticacionController.registrarUsuario = async (req, res) => {
   try {
@@ -17,11 +22,11 @@ AutenticacionController.registrarUsuario = async (req, res) => {
     const userFound = await User.findOne({ email });
     if (userFound) {
       return res.status(409).json({
-        message: "El email ya fue registrado con otro usuario.",
+        message: "No se pudo completar el registro.",
       });
     }
     //encripta la contraseña
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(password, 12);
     //crea un nuevo usuario
     const newUser = new User({
       firstName: firstname,
@@ -38,23 +43,18 @@ AutenticacionController.registrarUsuario = async (req, res) => {
       id: userSaved._id,
       username: userSaved.userName,
     });
-    //crea una coockie y guarda el token
-    res.cookie("token", token, {
-      maxAge: 18000000,
-      hostOnly: true,
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-    });
+    //crea una cookie y guarda el token
+    res.cookie(SESSION_COOKIE_NAME, token, getSessionCookieOptions());
     res.json({
       id: userSaved._id,
-      username: userSaved.username,
+      username: userSaved.userName,
       email: userSaved.email,
       avatarUser: userSaved.avatarURL,
+      csrfToken: deriveCsrfToken(token),
       message: "usuario registrado correctamente.",
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Ocurrió un error interno." });
   }
 };
 
@@ -64,47 +64,40 @@ AutenticacionController.loginUsuario = async (req, res) => {
     //busca un usuario con el email
     const userFound = await User.findOne({ email });
 
+    // Mismo mensaje para usuario inexistente y contraseña incorrecta para no
+    // filtrar qué cuentas existen.
     if (!userFound) {
-      //respuesta en caso que no exista el email
-      return res.status(401).json({
-        message: `No existe usuario con el email: ${email}`,
-      });
+      return res.status(401).json({ message: "Credenciales inválidas." });
     }
     //verifica la contraseña
     const isMatch = await bcrypt.compare(password, userFound.password);
     if (!isMatch) {
-      //respuesta en caso de que no coincida la conttraseña
-      return res.status(401).json({
-        message: "No se pudo validar la credenciales.",
-      });
+      return res.status(401).json({ message: "Credenciales inválidas." });
     }
     // crea un token
     const token = await createAccessToken({
       id: userFound._id,
       username: userFound.userName,
     });
-    //crea un coockie con el token
-    res.cookie("token", token, {
-      maxAge: 18000000,
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
-    });
+    //crea una cookie con el token
+    res.cookie(SESSION_COOKIE_NAME, token, getSessionCookieOptions());
 
     res.json({
       id: userFound._id,
       username: userFound.userName,
       email: userFound.email,
       avatarUser: userFound.avatarURL,
+      csrfToken: deriveCsrfToken(token),
       message: "usuario logueado exitosamente.",
     });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: "Ocurrió un error interno." });
   }
 };
+
 //verifica el token
 AutenticacionController.verifyToken = async (req, res) => {
-  const { token } = req.cookies;
+  const token = req.cookies?.[SESSION_COOKIE_NAME];
   if (!token) return res.send(false);
 
   jwt.verify(token, TOKEN_SECRET_KEY, async (error, user) => {
@@ -119,12 +112,16 @@ AutenticacionController.verifyToken = async (req, res) => {
       id: userFound._id,
       username: userFound.userName,
       email: userFound.email,
+      avatarUser: userFound.avatarURL,
+      csrfToken: deriveCsrfToken(token),
     });
   });
 };
-//cierra sesiontoken
+
+//cierra sesion
 AutenticacionController.logout = async (req, res) => {
-  res.cookie("token", "");
+  res.clearCookie(SESSION_COOKIE_NAME, getClearSessionCookieOptions());
   return res.sendStatus(200);
 };
+
 module.exports = AutenticacionController;

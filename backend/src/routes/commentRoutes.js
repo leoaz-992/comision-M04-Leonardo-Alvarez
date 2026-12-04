@@ -9,6 +9,7 @@ const {
   deletecommentValidation,
 } = require("../middlewares/comment.middleware.js");
 const auth = require("../middlewares/auth.middleware.js");
+const { csrfProtection } = require("../middlewares/csrf.middleware.js");
 const {
   getAllComments,
   getCommentsOfPost,
@@ -30,6 +31,7 @@ commentRoutes.get(
 commentRoutes.post(
   "/create-comment",
   auth,
+  csrfProtection,
   commentFieldValidations,
   validErrorManager,
   createComment
@@ -38,6 +40,7 @@ commentRoutes.post(
 commentRoutes.put(
   "/edit-comment",
   auth,
+  csrfProtection,
   editcommentFieldValidations,
   validErrorManager,
   editComment
@@ -46,6 +49,7 @@ commentRoutes.put(
 commentRoutes.delete(
   "/delete-comment",
   auth,
+  csrfProtection,
   deletecommentValidation,
   validErrorManager,
   deleteComment
