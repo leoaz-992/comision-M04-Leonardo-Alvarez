@@ -6,5 +6,5 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   //database();
   conectarMongo();
-  console.log(`Servidor corriendo en el puerto ${PORT}`);
+  
 });
