@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useAuth } from "../context/authContext";
 import { Form, Col,Button } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
@@ -12,7 +12,6 @@ const LoginForm =()=>{
   } = useForm();
 
   const { signin, errors, isAuthenticated } = useAuth();
-  const [loginError, setLoginError] =useState([]);
   const navigate = useNavigate();
 
   const onSubmit = (data) =>{
@@ -26,18 +25,12 @@ const LoginForm =()=>{
     }
   }, [isAuthenticated, navigate]);
 
-  useEffect(()=>{
-    setLoginError(errors)
-    
-  },[errors])
-
-
   return(
     <>
     <h1 className="text-center">Inicia Sesión</h1>
-    {loginError.length>0 ? (
-      <Message message={loginError} />
-    ):("")}
+    {errors.map((error, i) => (
+      <Message message={error} key={i} />
+    ))}
     <Form className="formLogin"  onSubmit={handleSubmit(onSubmit)}>
       <Form.Group className="mb-3" controlId="email">
         <Form.Label>Email</Form.Label>

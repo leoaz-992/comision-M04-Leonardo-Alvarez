@@ -37,6 +37,7 @@ export const AuthProvider = ({ children }) => {
 
   //registro
   const signup = async (user) => {
+    setErrors([]);
     try {
       const res = await registerRequest(user);
       if (res.status === 200) {
@@ -46,14 +47,15 @@ export const AuthProvider = ({ children }) => {
         return res.data;
       }
     } catch (error) {
-      setErrors(
+      setErrors([
         error?.response?.data?.message ||
-          "No se pudo completar el registro."
-      );
+          "No se pudo completar el registro.",
+      ]);
     }
   };
   //inicia sesion
   const signin = async (user) => {
+    setErrors([]);
     try {
       const res = await loginRequest(user);
       setCsrfToken(res.data.csrfToken);
@@ -61,9 +63,9 @@ export const AuthProvider = ({ children }) => {
       setUser(res.data);
       return res.data;
     } catch (error) {
-      setErrors(
-        error?.response?.data?.message || "No se pudo iniciar sesión."
-      );
+      setErrors([
+        error?.response?.data?.message || "No se pudo iniciar sesión.",
+      ]);
     }
   };
 

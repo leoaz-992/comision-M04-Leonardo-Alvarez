@@ -100,11 +100,12 @@ AutenticacionController.verifyToken = async (req, res) => {
   const token = req.cookies?.[SESSION_COOKIE_NAME];
   if (!token) return res.send(false);
 
-  jwt.verify(token, TOKEN_SECRET_KEY, async (error, user) => {
-    if (error) return res.sendStatus(401);
+  try {
+    const decoded = jwt.verify(token, TOKEN_SECRET_KEY);
 
-    const userFound = await User.findById(user.id);
+    const userFound = await User.findById(decoded.id);
     if (!userFound) {
+      res.clearCookie(SESSION_COOKIE_NAME, getClearSessionCookieOptions());
       return res.sendStatus(401);
     }
 
@@ -115,7 +116,12 @@ AutenticacionController.verifyToken = async (req, res) => {
       avatarUser: userFound.avatarURL,
       csrfToken: deriveCsrfToken(token),
     });
-  });
+  } catch {
+    // Token vencido, inválido o usuario eliminado: se limpia la cookie para
+    // que el frontend no reintente con una sesión que ya no sirve.
+    res.clearCookie(SESSION_COOKIE_NAME, getClearSessionCookieOptions());
+    return res.sendStatus(401);
+  }
 };
 
 //cierra sesion

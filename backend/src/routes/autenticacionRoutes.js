@@ -10,6 +10,15 @@ const {
   verifyToken,
 } = require("../controllers/AuthController.js");
 
+// Las respuestas de autenticación incluyen el token CSRF y datos del usuario:
+// no deben quedar en cachés intermedias.
+const noStore = (req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+};
+
+autenticacionRouter.use(noStore);
+
 //registra un usuario
 autenticacionRouter.post(
   "/registrar",
