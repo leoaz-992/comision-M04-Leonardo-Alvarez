@@ -6,6 +6,7 @@ const {
   saveImage,
   deleteLocalImage,
 } = require("../../utils/imageStorage.js");
+const { isOwner } = require("../../utils/authz.js");
 
 const PostsController = {};
 
@@ -41,6 +42,11 @@ PostsController.getAllPostsOfAutor = async (req, res) => {
   try {
     const userName = req.params.username;
     const userFind = await User.findOne({ userName: userName });
+
+    if (!userFind) {
+      return res.status(404).json({ mensaje: "No se encontró el usuario." });
+    }
+
     const listaPosts = await PostModel.find({ autor: userFind._id });
 
     return res.json(listaPosts);
@@ -62,6 +68,10 @@ PostsController.getPost = async (req, res) => {
       firstName: 1,
       lastName: 1,
     });
+
+    if (!postEncontrado) {
+      return res.status(404).json({ mensaje: "No se encontró el post." });
+    }
 
     return res.json({
       _id: postEncontrado._id,
@@ -87,7 +97,7 @@ PostsController.getPost = async (req, res) => {
 
 // Crear Post
 PostsController.createPost = async (req, res) => {
-  const { title, description, imageURL, autor } = req.body;
+  const { title, description, imageURL } = req.body;
   let savedImage = null;
 
   try {
@@ -100,7 +110,7 @@ PostsController.createPost = async (req, res) => {
     }
 
     const newPost = new PostModel({
-      autor: autor,
+      autor: req.user.id,
       title: title,
       description: description,
       imageURL: finalImageURL,
@@ -130,18 +140,19 @@ PostsController.editPost = async (req, res) => {
   let savedImage = null;
 
   try {
-    if (String(req.body.autor) !== String(req.user.id)) {
-      return res
-        .status(403)
-        .json({ mensaje: "No puedes editar el post si no eres el autor." });
-    }
-
     const { id, title, description, imageURL } = req.body;
 
     const postFound = await PostModel.findById(id);
 
     if (!postFound) {
       return res.status(404).json({ mensaje: "No se encontró el post." });
+    }
+
+    // El autor real del post debe coincidir con el usuario del token.
+    if (!isOwner(postFound, req.user.id)) {
+      return res
+        .status(403)
+        .json({ mensaje: "No puedes editar el post si no eres el autor." });
     }
 
     // Si no llega una imagen nueva ni una URL, se conserva la imagen actual.
@@ -186,14 +197,22 @@ PostsController.deletePost = async (req, res) => {
 
     const postFound = await PostModel.findById(postId);
 
+    if (!postFound) {
+      return res.status(404).json({ mensaje: "No se encontró el post." });
+    }
+
+    if (!isOwner(postFound, req.user.id)) {
+      return res
+        .status(403)
+        .json({ mensaje: "No puedes eliminar un post que no es tuyo." });
+    }
+
     await Comment.deleteMany({ post: postId });
 
     await PostModel.findByIdAndDelete(postId);
 
     // Se borra también el archivo local asociado, si existe.
-    if (postFound) {
-      await deleteLocalImage(postFound.imageURL);
-    }
+    await deleteLocalImage(postFound.imageURL);
 
     return res.json({ mensaje: "Post eliminado con éxito" });
   } catch (error) {

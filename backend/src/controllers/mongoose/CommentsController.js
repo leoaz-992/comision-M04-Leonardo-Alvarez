@@ -1,4 +1,5 @@
 const CommentModel = require("../../models/mongoose/comentarioModel.js");
+const { isOwner } = require("../../utils/authz.js");
 
 const CommentsController = {};
 
@@ -12,7 +13,7 @@ CommentsController.getAllComments = async (req, res) => {
       })
       .populate("post", {
         title: 1,
-        _id:1
+        _id: 1,
       });
 
     return res.json(listaComments);
@@ -23,7 +24,6 @@ CommentsController.getAllComments = async (req, res) => {
     });
   }
 };
-
 
 // get ListComments de un post
 CommentsController.getCommentsOfPost = async (req, res) => {
@@ -49,14 +49,15 @@ CommentsController.getCommentsOfPost = async (req, res) => {
 };
 
 // Crear Comment
+// El autor sale siempre del token, nunca del body.
 CommentsController.createComment = async (req, res) => {
   try {
-    const { comment, post, autor } = req.body;
+    const { comment, post } = req.body;
 
     const newComment = new CommentModel({
       post: post,
       comment: comment,
-      autor: autor,
+      autor: req.user.id,
     });
 
     await newComment.save();
@@ -71,13 +72,25 @@ CommentsController.createComment = async (req, res) => {
 };
 
 // Editar Comment
+// Solo el autor del comentario puede editarlo.
 CommentsController.editComment = async (req, res) => {
   try {
     const { id, comment } = req.body;
 
-    await CommentModel.findByIdAndUpdate(id, {
-      comment: comment,
-    });
+    const commentFound = await CommentModel.findById(id);
+
+    if (!commentFound) {
+      return res.status(404).json({ mensaje: "Comentario no encontrado." });
+    }
+
+    if (!isOwner(commentFound, req.user.id)) {
+      return res.status(403).json({
+        mensaje: "No puedes editar un comentario que no es tuyo.",
+      });
+    }
+
+    commentFound.comment = comment;
+    await commentFound.save();
 
     return res.json({ mensaje: "Comment actualizado con éxito" });
   } catch (error) {
@@ -89,11 +102,24 @@ CommentsController.editComment = async (req, res) => {
 };
 
 // Eliminar Comment
+// Solo el autor del comentario puede eliminarlo.
 CommentsController.deleteComment = async (req, res) => {
   try {
     const { id } = req.body;
 
-    await CommentModel.findByIdAndDelete(id);
+    const commentFound = await CommentModel.findById(id);
+
+    if (!commentFound) {
+      return res.status(404).json({ mensaje: "Comentario no encontrado." });
+    }
+
+    if (!isOwner(commentFound, req.user.id)) {
+      return res.status(403).json({
+        mensaje: "No puedes eliminar un comentario que no es tuyo.",
+      });
+    }
+
+    await commentFound.deleteOne();
 
     return res.json({ mensaje: "Comment eliminado con éxito" });
   } catch (error) {

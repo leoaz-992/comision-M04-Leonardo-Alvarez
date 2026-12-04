@@ -1,5 +1,4 @@
 const { param, body } = require("express-validator");
-const User = require("../models/mongoose/UsuarioModel.js");
 const Post = require("../models/mongoose/postModel.js");
 const { IMAGE_URL_REGEX } = require("../config/upload.js");
 
@@ -24,16 +23,6 @@ const numberOfValidCharacters = {
 
 //valida los campoos al crear un post
 const postFieldValidations = [
-  body("autor")
-    .isMongoId()
-    .withMessage("no existe el autor.")
-    .custom((value) => {
-      return User.findById(value).then((user) => {
-        if (!user) {
-          return Promise.reject("El autor no existe.");
-        }
-      });
-    }),
   body("title")
     .trim()
     .notEmpty()
@@ -45,7 +34,7 @@ const postFieldValidations = [
       `El titulo no puede tener mas de ${numberOfValidCharacters.MAX} caracteres.`
     )
     .custom((value, { req }) => {
-      return Post.findOne({ autor: req.body.autor, title: value }).then(
+      return Post.findOne({ autor: req.user.id, title: value }).then(
         (post) => {
           if (post) {
             return Promise.reject(
@@ -68,7 +57,7 @@ const postFieldValidations = [
       `El post no puede tener mas de ${numberOfValidCharacters.DESCRIPTION_MAX} caracteres.`
     )
     .custom((value, { req }) => {
-      return Post.findOne({ autor: req.body.autor, description: value }).then(
+      return Post.findOne({ autor: req.user.id, description: value }).then(
         (post) => {
           if (post) {
             return Promise.reject("La descripcion del post ya existe.");
@@ -85,6 +74,7 @@ const postFieldValidations = [
 
 //valida al editar un post
 const editPostFieldValidations = [
+  body("id").isMongoId().withMessage("El id del post no es válido."),
   body("title")
     .optional({ checkFalsy: true })
     .trim()
@@ -97,7 +87,7 @@ const editPostFieldValidations = [
       `El titulo no puede tener mas de ${numberOfValidCharacters.MAX} caracteres.`
     )
     .custom((value, { req }) => {
-      return Post.findOne({ autor: req.body.autor, title: value }).then(
+      return Post.findOne({ autor: req.user.id, title: value }).then(
         (post) => {
           if (post && post._id != req.body.id) {
             return Promise.reject(
@@ -121,7 +111,7 @@ const editPostFieldValidations = [
       `El post no puede tener mas de ${numberOfValidCharacters.DESCRIPTION_MAX} caracteres.`
     )
     .custom((value, { req }) => {
-      return Post.findOne({ autor: req.body.autor, description: value }).then(
+      return Post.findOne({ autor: req.user.id, description: value }).then(
         (post) => {
           if (post) {
             if (post && post._id != req.body.id) {

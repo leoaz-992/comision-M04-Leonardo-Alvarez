@@ -86,9 +86,66 @@ const userFieldValidations = [
 ];
 
 //valida los campos al editar usuario
+const editUserFieldValidations = [
+  body("firstname")
+    .optional()
+    .trim()
+    .isLength({ min: numberOfValidCharacters.MIN })
+    .withMessage(
+      `El nombre debe tener al menos ${numberOfValidCharacters.MIN} caracteres.`
+    )
+    .isLength({ max: numberOfValidCharacters.MAX })
+    .withMessage(
+      `El nombre debe tener como MAX ${numberOfValidCharacters.MAX} caracteres.`
+    ),
+  body("lastname")
+    .optional()
+    .trim()
+    .isLength({ min: numberOfValidCharacters.MIN })
+    .withMessage(
+      `El apellido debe tener al menos ${numberOfValidCharacters.MIN} caracteres.`
+    )
+    .isLength({ max: numberOfValidCharacters.MAX })
+    .withMessage(
+      `El apellido debe tener como MAX ${numberOfValidCharacters.MAX} caracteres.`
+    ),
+  body("username")
+    .optional()
+    .trim()
+    .isLength({ min: numberOfValidCharacters.MIN })
+    .withMessage(
+      `El nombre de usuario debe tener al menos ${numberOfValidCharacters.MIN} caracteres.`
+    )
+    .isLength({ max: numberOfValidCharacters.MAX })
+    .withMessage(
+      `El nombre de usuario debe tener como MAX ${numberOfValidCharacters.MAX} caracteres.`
+    ),
+  body("email")
+    .optional()
+    .trim()
+    .isEmail()
+    .withMessage("El email no es valido."),
+  body("avatarURL")
+    .trim()
+    .optional({ checkFalsy: true })
+    .isURL()
+    .withMessage("invalid url"),
+];
 
-//valida al cambiar la conraseña de un usuario
+//valida al cambiar la contraseña de un usuario
+const editPasswordFieldValidations = [
+  body("currentPassword")
+    .notEmpty()
+    .withMessage("La contraseña actual es obligatoria."),
+  body("newPassword")
+    .notEmpty()
+    .withMessage("La nueva contraseña es obligatoria.")
+    .isLength({ min: 8 })
+    .withMessage("La nueva contraseña debe tener al menos 8 caracteres."),
+];
 
 module.exports = {
   userFieldValidations,
+  editUserFieldValidations,
+  editPasswordFieldValidations,
 };
