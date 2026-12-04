@@ -1,7 +1,12 @@
 import { useEffect } from "react";
 import { createContext, useContext, useState } from "react";
-import { loginRequest, registerRequest, verifyTokenRequest } from "../api/auth";
-import Cookies from "js-cookie";
+import {
+  loginRequest,
+  registerRequest,
+  verifyTokenRequest,
+  logoutRequest,
+} from "../api/auth";
+import { setCsrfToken } from "../api/axios";
 
 const AuthContext = createContext();
 
@@ -35,48 +40,60 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await registerRequest(user);
       if (res.status === 200) {
+        setCsrfToken(res.data.csrfToken);
         setUser(res.data);
         setIsAuthenticated(true);
         return res.data;
       }
     } catch (error) {
-      setErrors(error.response.data.message);
+      setErrors(
+        error?.response?.data?.message ||
+          "No se pudo completar el registro."
+      );
     }
   };
   //inicia sesion
   const signin = async (user) => {
     try {
       const res = await loginRequest(user);
+      setCsrfToken(res.data.csrfToken);
       setIsAuthenticated(true);
       setUser(res.data);
       return res.data;
     } catch (error) {
-      setErrors(error.response.data.message);
+      setErrors(
+        error?.response?.data?.message || "No se pudo iniciar sesión."
+      );
     }
   };
 
-  const logout = () => {
-    Cookies.remove("token");
+  const logout = async () => {
+    try {
+      await logoutRequest();
+    } catch {
+      // Si el backend no responde, igual limpiamos el estado local.
+    }
+    setCsrfToken(null);
     setUser(null);
     setIsAuthenticated(false);
   };
 
   useEffect(() => {
     const checkLogin = async () => {
-      const cookies = Cookies.get();
-      if (!cookies.token) {
-        setIsAuthenticated(false);
-        setLoading(false);
-        return;
-      }
+      // La cookie de sesión es HttpOnly: el navegador la envía sola, no se
+      // puede (ni se debe) leer desde JS.
       try {
-        const res = await verifyTokenRequest(cookies.token);
-        if (!res.data) return setIsAuthenticated(false);
+        const res = await verifyTokenRequest();
+        if (!res.data) {
+          setIsAuthenticated(false);
+          return;
+        }
+        setCsrfToken(res.data.csrfToken);
         setIsAuthenticated(true);
         setUser(res.data);
-        setLoading(false);
-      } catch (error) {
+      } catch {
         setIsAuthenticated(false);
+      } finally {
         setLoading(false);
       }
     };

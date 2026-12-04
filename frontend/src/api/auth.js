@@ -6,4 +6,4 @@ export const loginRequest = async (user) => axios.post(`/login`, user);
 
 export const verifyTokenRequest = async () => axios.post(`/verificar-token`);
 
-export const logout =async ()=> axios.get("/logout");
+export const logoutRequest = async () => axios.post(`/logout`);
