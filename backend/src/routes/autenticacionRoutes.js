@@ -2,6 +2,10 @@ const autenticacionRouter = require("express").Router();
 const { validErrorManager, loginFieldValidations} = require("../middlewares/validation.middleware.js");
 const { userFieldValidations } = require("../middlewares/user.middleware.js");
 const { originProtection } = require("../middlewares/csrf.middleware.js");
+const {
+  authLimiter,
+  registerLimiter,
+} = require("../middlewares/rateLimit.middleware.js");
 
 const {
   loginUsuario,
@@ -23,6 +27,7 @@ autenticacionRouter.use(noStore);
 autenticacionRouter.post(
   "/registrar",
   originProtection,
+  registerLimiter,
   userFieldValidations,
   validErrorManager,
   registrarUsuario
@@ -31,6 +36,7 @@ autenticacionRouter.post(
 autenticacionRouter.post(
   "/login",
   originProtection,
+  authLimiter,
   loginFieldValidations,
   validErrorManager,
   loginUsuario

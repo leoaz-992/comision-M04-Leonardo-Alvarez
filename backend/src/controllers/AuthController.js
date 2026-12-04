@@ -127,6 +127,8 @@ AutenticacionController.verifyToken = async (req, res) => {
 //cierra sesion
 AutenticacionController.logout = async (req, res) => {
   res.clearCookie(SESSION_COOKIE_NAME, getClearSessionCookieOptions());
+  // Borra también almacenamiento y caché del origen de la API.
+  res.setHeader("Clear-Site-Data", '"cookies", "storage", "cache"');
   return res.sendStatus(200);
 };
 

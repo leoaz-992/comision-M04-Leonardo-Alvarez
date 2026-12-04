@@ -20,7 +20,6 @@ CommentsController.getAllComments = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno",
-      error: error,
     });
   }
 };
@@ -43,7 +42,6 @@ CommentsController.getCommentsOfPost = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno",
-      error: error,
     });
   }
 };
@@ -66,7 +64,6 @@ CommentsController.createComment = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar crear el comentario.",
-      error: error,
     });
   }
 };
@@ -96,7 +93,6 @@ CommentsController.editComment = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar editar el Comment",
-      error: error,
     });
   }
 };
@@ -125,7 +121,6 @@ CommentsController.deleteComment = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar eliminar el comentario.",
-      error: error,
     });
   }
 };

@@ -34,7 +34,12 @@ const detectImageType = (buffer) => {
 
 const parseMultipart = (req, res, next) => {
   fileUpload({
-    limits: { fileSize: MAX_FILE_SIZE },
+    limits: {
+      fileSize: MAX_FILE_SIZE,
+      files: 1,
+      fields: 5,
+      parts: 10,
+    },
     abortOnLimit: false,
     createParentPath: true,
     safeFileNames: true,

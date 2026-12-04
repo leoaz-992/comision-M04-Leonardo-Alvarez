@@ -4,8 +4,14 @@ const User = require("../models/mongoose/UsuarioModel.js");
 const numberOfValidCharacters = {
   MIN: 3,
   MAX: 60,
-  PASS_MIN: 6,
+  PASS_MIN: 8,
+  PASS_MAX: 72,
+  EMAIL_MAX: 254,
+  URL_MAX: 2048,
 };
+
+// Letras (incluidas acentuadas), números, punto, guion y guion bajo.
+const USERNAME_REGEX = /^[\p{L}\p{N}._-]+$/u;
 //valida los campos al crear usuario
 const userFieldValidations = [
   //fistname
@@ -47,6 +53,10 @@ const userFieldValidations = [
     .withMessage(
       `El nombre de usuario debe tener como MAX ${numberOfValidCharacters.MAX}  caracteres.`
     )
+    .matches(USERNAME_REGEX)
+    .withMessage(
+      "El nombre de usuario solo puede tener letras, números, punto, guion y guion bajo."
+    )
     .custom((value) => {
       return User.findOne({ userName: value }).then((user) => {
         if (user) {
@@ -61,6 +71,10 @@ const userFieldValidations = [
     .withMessage("El email es obligatorio.")
     .isEmail()
     .withMessage("El email no es valido.")
+    .isLength({ max: numberOfValidCharacters.EMAIL_MAX })
+    .withMessage(
+      `El email no puede tener más de ${numberOfValidCharacters.EMAIL_MAX} caracteres.`
+    )
     .custom((value) => {
       return User.findOne({ email: value }).then((user) => {
         if (user) {
@@ -68,20 +82,25 @@ const userFieldValidations = [
         }
       });
     }),
-  //password
+  //password (no se recorta: los espacios pueden ser parte de la contraseña)
   body("password")
-    .trim()
     .notEmpty()
     .withMessage("la contraseña no puede estar vacia.")
     .isLength({ min: numberOfValidCharacters.PASS_MIN })
     .withMessage(
-      `La contraseña debe tener como MIN ${numberOfValidCharacters.PASS_MIN} caracteres.`
+      `La contraseña debe tener al menos ${numberOfValidCharacters.PASS_MIN} caracteres.`
+    )
+    .isLength({ max: numberOfValidCharacters.PASS_MAX })
+    .withMessage(
+      `La contraseña no puede tener más de ${numberOfValidCharacters.PASS_MAX} caracteres.`
     ),
   //avatar url
   body("avatarURL")
     .trim()
     .optional({ checkFalsy: true })
-    .isURL()
+    .isLength({ max: numberOfValidCharacters.URL_MAX })
+    .withMessage("La URL del avatar es demasiado larga.")
+    .isURL({ protocols: ["http", "https"], require_protocol: true })
     .withMessage("invalid url"),
 ];
 
@@ -119,16 +138,26 @@ const editUserFieldValidations = [
     .isLength({ max: numberOfValidCharacters.MAX })
     .withMessage(
       `El nombre de usuario debe tener como MAX ${numberOfValidCharacters.MAX} caracteres.`
+    )
+    .matches(USERNAME_REGEX)
+    .withMessage(
+      "El nombre de usuario solo puede tener letras, números, punto, guion y guion bajo."
     ),
   body("email")
     .optional()
     .trim()
     .isEmail()
-    .withMessage("El email no es valido."),
+    .withMessage("El email no es valido.")
+    .isLength({ max: numberOfValidCharacters.EMAIL_MAX })
+    .withMessage(
+      `El email no puede tener más de ${numberOfValidCharacters.EMAIL_MAX} caracteres.`
+    ),
   body("avatarURL")
     .trim()
     .optional({ checkFalsy: true })
-    .isURL()
+    .isLength({ max: numberOfValidCharacters.URL_MAX })
+    .withMessage("La URL del avatar es demasiado larga.")
+    .isURL({ protocols: ["http", "https"], require_protocol: true })
     .withMessage("invalid url"),
 ];
 
@@ -140,8 +169,14 @@ const editPasswordFieldValidations = [
   body("newPassword")
     .notEmpty()
     .withMessage("La nueva contraseña es obligatoria.")
-    .isLength({ min: 8 })
-    .withMessage("La nueva contraseña debe tener al menos 8 caracteres."),
+    .isLength({ min: numberOfValidCharacters.PASS_MIN })
+    .withMessage(
+      `La nueva contraseña debe tener al menos ${numberOfValidCharacters.PASS_MIN} caracteres.`
+    )
+    .isLength({ max: numberOfValidCharacters.PASS_MAX })
+    .withMessage(
+      `La nueva contraseña no puede tener más de ${numberOfValidCharacters.PASS_MAX} caracteres.`
+    ),
 ];
 
 module.exports = {

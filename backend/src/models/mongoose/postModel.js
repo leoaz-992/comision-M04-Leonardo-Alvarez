@@ -12,7 +12,7 @@ const PostSchema = new Schema(
       type: String,
       required: true,
       minLength: 3,
-      maxLength: 500,
+      maxLength: 2000,
     },
     imageURL: String,
     autor: {

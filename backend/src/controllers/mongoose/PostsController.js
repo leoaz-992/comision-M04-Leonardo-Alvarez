@@ -32,7 +32,6 @@ PostsController.getAllPosts = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno",
-      error: error,
     });
   }
 };
@@ -53,7 +52,6 @@ PostsController.getAllPostsOfAutor = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno",
-      error: error,
     });
   }
 };
@@ -90,7 +88,6 @@ PostsController.getPost = async (req, res) => {
 
     return res.status(500).json({
       mensaje: mensaje,
-      error: error,
     });
   }
 };
@@ -130,7 +127,6 @@ PostsController.createPost = async (req, res) => {
 
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar crear el post",
-      error: error,
     });
   }
 };
@@ -185,7 +181,6 @@ PostsController.editPost = async (req, res) => {
 
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar editar el Post",
-      error: error,
     });
   }
 };
@@ -218,7 +213,6 @@ PostsController.deletePost = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar eliminar el Post",
-      error: error,
     });
   }
 };

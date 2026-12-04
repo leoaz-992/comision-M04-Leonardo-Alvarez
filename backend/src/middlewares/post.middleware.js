@@ -2,14 +2,23 @@ const { param, body } = require("express-validator");
 const Post = require("../models/mongoose/postModel.js");
 const { IMAGE_URL_REGEX } = require("../config/upload.js");
 
-// Acepta una URL externa o una ruta local generada por la subida de imágenes.
+const MAX_IMAGE_URL_LENGTH = 2048;
+
+// Acepta una URL externa (solo http/https) o una ruta local generada por la
+// subida de imágenes. Evita esquemas peligrosos como javascript: o data:.
 const isValidImageReference = (value) => {
-  if (typeof value !== "string" || value.length === 0) return false;
+  if (
+    typeof value !== "string" ||
+    value.length === 0 ||
+    value.length > MAX_IMAGE_URL_LENGTH
+  ) {
+    return false;
+  }
   if (IMAGE_URL_REGEX.test(value)) return true;
 
   try {
-    new URL(value);
-    return true;
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
   } catch {
     return false;
   }
@@ -145,4 +154,5 @@ module.exports = {
   postFieldValidations,
   editPostFieldValidations,
   deletePostValidation,
+  isValidImageReference,
 };

@@ -4,18 +4,10 @@ const {
   CSRF_HEADER_NAME,
   deriveCsrfToken,
 } = require("../config/session.js");
-
-const FRONTEND_URL = process.env.FRONTEND_URL;
-
-const normalizeOrigin = (value) => {
-  try {
-    return new URL(value).origin;
-  } catch {
-    return null;
-  }
-};
-
-const ALLOWED_ORIGIN = normalizeOrigin(FRONTEND_URL);
+const {
+  FRONTEND_ORIGIN,
+  normalizeOrigin,
+} = require("../config/origins.js");
 
 const timingSafeEqual = (a, b) => {
   if (typeof a !== "string" || typeof b !== "string") return false;
@@ -30,13 +22,13 @@ const timingSafeEqual = (a, b) => {
 // peticiones sin ninguno de los dos (clientes no navegador) se dejan pasar y
 // quedan cubiertas por el token CSRF cuando la ruta es autenticada.
 const isAllowedOrigin = (req) => {
-  if (!ALLOWED_ORIGIN) return false;
+  if (!FRONTEND_ORIGIN) return false;
 
   const origin = req.get("origin");
-  if (origin) return normalizeOrigin(origin) === ALLOWED_ORIGIN;
+  if (origin) return normalizeOrigin(origin) === FRONTEND_ORIGIN;
 
   const referer = req.get("referer");
-  if (referer) return normalizeOrigin(referer) === ALLOWED_ORIGIN;
+  if (referer) return normalizeOrigin(referer) === FRONTEND_ORIGIN;
 
   // Sin Origin ni Referer se asume cliente no navegador; el token CSRF sigue
   // siendo obligatorio en las rutas autenticadas.

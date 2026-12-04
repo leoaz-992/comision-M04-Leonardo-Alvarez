@@ -32,7 +32,6 @@ UsuariosController.editUser = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar editar el usuario",
-      error: error,
     });
   }
 };
@@ -64,7 +63,6 @@ UsuariosController.editPasswordUser = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar editar la contraseña",
-      error: error,
     });
   }
 };
@@ -99,7 +97,6 @@ UsuariosController.deleteUser = async (req, res) => {
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar eliminar el usuario",
-      error: error,
     });
   }
 };

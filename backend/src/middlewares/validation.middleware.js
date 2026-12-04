@@ -9,8 +9,8 @@ const loginFieldValidations = [
     .withMessage("El email es obligatorio.")
     .isEmail()
     .withMessage("El email no es valido."),
+  // No se recorta la contraseña: los espacios pueden ser parte de ella.
   body("password")
-    .trim()
     .notEmpty()
     .withMessage("la contraseña no puede estar vacia."),
 ];

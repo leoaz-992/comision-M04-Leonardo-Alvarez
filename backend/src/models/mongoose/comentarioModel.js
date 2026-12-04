@@ -6,7 +6,7 @@ const ComentarioSchema = new Schema(
       type: String,
       required: true,
       minLength: 3,
-      maxLength: 500,
+      maxLength: 1500,
     },
     post: { type: Types.ObjectId, ref: "Post", required: true },
     autor: { type: Types.ObjectId, ref: "Usuario", required: true },
