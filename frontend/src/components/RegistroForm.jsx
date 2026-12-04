@@ -95,8 +95,8 @@ const RegistroForm =()=>{
               message: "Contraseña es requerida",
             },
             minLength: {
-              value: 6,
-              message: "Contraseña debe ser mayor a 6 caracteres",
+              value: 8,
+              message: "La contraseña debe tener al menos 8 caracteres",
             },
           })}/>
         {errors.password && <span className="errorFormInvalid">{errors.password.message}</span>}
@@ -111,8 +111,8 @@ const RegistroForm =()=>{
               message: "Es requerida la confirmación de la contraseña",
             },
             minLength: {
-              value: 6,
-              message: "La contraseña debe ser mayor a 6 caracteres",
+              value: 8,
+              message: "La contraseña debe tener al menos 8 caracteres",
             },
             validate: (value) =>
               value === password.current || "Las contraseñas no coinciden",
