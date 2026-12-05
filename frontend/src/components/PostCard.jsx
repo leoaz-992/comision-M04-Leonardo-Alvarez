@@ -1,6 +1,6 @@
 import { Card} from 'react-bootstrap';
 import Image from 'react-bootstrap/Image';
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { resolveImageUrl } from "../api/axios";
 import{ useAuth } from '../context/authContext';
 import { usePost } from'../context/postContext';
@@ -65,7 +65,7 @@ function Post({post}) {
       {isAuthenticated?(
           <div className='d-grid gap-2'>
           <ModalComment title={title} postId={postId}/>
-          <Link className='mx-1 btn btn-secondary btn-sm' to={`post/${postId}`}>ver el post Completo</Link>
+          <Link className='mx-1 btn btn-secondary btn-sm' to={`/post/${postId}`}>ver el post Completo</Link>
           </div>
         ):(
           

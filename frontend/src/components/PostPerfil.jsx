@@ -1,7 +1,7 @@
 import { Card, Button } from 'react-bootstrap';
 import Image from 'react-bootstrap/Image';
 import ComentsCard from './ComentsCard';
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { resolveImageUrl } from "../api/axios";
 import { usePost } from'../context/postContext'
 

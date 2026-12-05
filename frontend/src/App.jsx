@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router";
 import { ProtectedRoute } from "./Routes";
 import Layout from "./layout/Layout";
 import { AuthProvider } from "./context/authContext";

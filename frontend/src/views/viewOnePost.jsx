@@ -1,4 +1,4 @@
-import { useParams} from "react-router-dom"
+import { useParams} from "react-router"
 import { Card} from 'react-bootstrap';
 import Image from 'react-bootstrap/Image';
 import { usePost } from "../context/postContext";
@@ -6,7 +6,7 @@ import { resolveImageUrl } from "../api/axios";
 import { useEffect } from "react";
 import { useAuth } from "../context/authContext";
 import ComentsCard from "../components/ComentsCard";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import ModalComment from "../components/ModalComment";
 import ButtonClose from "../components/ButtonClose"
 

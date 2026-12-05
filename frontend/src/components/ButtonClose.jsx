@@ -1,7 +1,7 @@
 import CloseButton from 'react-bootstrap/CloseButton';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import Tooltip from 'react-bootstrap/Tooltip';
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 // eslint-disable-next-line react/prop-types
 function ButtonClose({textOverlay="",redirectTo="/"}) {

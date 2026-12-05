@@ -1,4 +1,4 @@
-import { Link, useParams} from "react-router-dom";
+import { Link, useParams} from "react-router";
 import EditPostForm from "../components/EditPostForm"
 import { useEffect } from "react";
 import { usePost } from "../context/postContext";

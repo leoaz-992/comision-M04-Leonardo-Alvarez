@@ -3,7 +3,7 @@ import Nav from "react-bootstrap/Nav";
 import Navbar from "react-bootstrap/Navbar";
 import Button from "react-bootstrap/Button";
 import { useAuth } from "../context/authContext";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 function NavbarComponent() {
   const { isAuthenticated, user, logout } = useAuth();

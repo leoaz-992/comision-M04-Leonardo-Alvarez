@@ -1,7 +1,7 @@
 import { useAuth } from "../context/authContext";
 import { usePost } from "../context/postContext";
 import PostPerfil from "../components/PostPerfil";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useEffect, useMemo } from "react";
 import CommentInPost from "../components/CommentInPost"
 import DeleteButtom from "../components/DeleteButtom";

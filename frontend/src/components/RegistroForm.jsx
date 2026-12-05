@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useAuth } from "../context/authContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Form,Button } from "react-bootstrap";
 import { useForm } from "react-hook-form";
 import {Message} from './Message';
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 
 const RegistroForm =()=>{
   const { signup, errors: registerErrors, isAuthenticated } = useAuth();
