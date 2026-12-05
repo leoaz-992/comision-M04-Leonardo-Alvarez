@@ -13,7 +13,11 @@ const {
  * Devuelve la ruta pública ("/uploads/<uuid>.<ext>") y la ruta absoluta.
  */
 const saveImage = async (file) => {
-  const extension = ALLOWED_IMAGE_TYPES[file.mimetype];
+  const extension =
+    typeof file.mimetype === "string" &&
+    Object.hasOwn(ALLOWED_IMAGE_TYPES, file.mimetype)
+      ? ALLOWED_IMAGE_TYPES[file.mimetype]
+      : null;
 
   if (!extension) {
     const error = new Error("Formato de imagen no permitido.");

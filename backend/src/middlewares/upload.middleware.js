@@ -47,8 +47,14 @@ const parseMultipart = (req, res, next) => {
     useTempFiles: false,
   })(req, res, (error) => {
     if (error) {
-      return res.status(400).json({
-        mensaje: "No se pudo procesar el archivo enviado.",
+      // Los límites de tamaño responden 413; el resto, 400.
+      const isTooLarge =
+        error.code === "LIMIT_FILE_SIZE" || error.code === "LIMIT_PART_COUNT";
+
+      return res.status(isTooLarge ? 413 : 400).json({
+        mensaje: isTooLarge
+          ? "La imagen supera el límite de 5 MB."
+          : "No se pudo procesar el archivo enviado.",
       });
     }
     next();
@@ -80,7 +86,11 @@ const validateImage = (req, res, next) => {
     });
   }
 
-  if (!ALLOWED_IMAGE_TYPES[uploaded.mimetype]) {
+  // hasOwn evita aceptar claves heredadas del prototipo (__proto__, constructor).
+  if (
+    typeof uploaded.mimetype !== "string" ||
+    !Object.hasOwn(ALLOWED_IMAGE_TYPES, uploaded.mimetype)
+  ) {
     return res.status(400).json({
       mensaje: "Formato no permitido. Usá JPG, JPEG, WebP o PNG.",
     });
