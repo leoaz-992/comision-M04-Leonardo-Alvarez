@@ -1,6 +1,7 @@
 // Validación de configuración sensible al arrancar.
-// En producción un secreto débil o una URL de frontend ausente deben detener el
-// servidor: de lo contrario se podrían falsificar tokens o dejar CORS abierto.
+// En producción un secreto débil, una URL de frontend ausente o una conexión
+// insegura deben detener el servidor: de lo contrario se podrían falsificar
+// tokens, dejar CORS abierto o desplegar sin HTTPS.
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -13,9 +14,24 @@ const WEAK_JWT_SECRETS = new Set([
   "jwt_secret",
 ]);
 
+// Hosts que solo tienen sentido en desarrollo local.
+const LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+
+const isLocalHostname = (hostname) =>
+  LOCAL_HOSTNAMES.has(hostname) || hostname.endsWith(".localhost");
+
+const parseUrl = (value) => {
+  try {
+    return new URL(value);
+  } catch {
+    return null;
+  }
+};
+
 const validateEnvironment = () => {
   const problems = [];
 
+  // Secreto del JWT: debe existir, no ser un ejemplo y tener longitud mínima.
   const jwtSecret = process.env.JWT_SECRET_KEY;
   if (!jwtSecret) {
     problems.push("JWT_SECRET_KEY no está definida.");
@@ -25,12 +41,58 @@ const validateEnvironment = () => {
     problems.push("JWT_SECRET_KEY debe tener al menos 32 caracteres.");
   }
 
-  if (!process.env.FRONTEND_URL) {
+  // URL pública del frontend: se usa para CORS y para validar Origin/Referer.
+  const frontendUrl = process.env.FRONTEND_URL;
+  if (!frontendUrl) {
     problems.push("FRONTEND_URL no está definida.");
+  } else {
+    const parsed = parseUrl(frontendUrl);
+    if (!parsed) {
+      problems.push("FRONTEND_URL no es una URL válida.");
+    } else {
+      if (!["http:", "https:"].includes(parsed.protocol)) {
+        problems.push("FRONTEND_URL debe usar http o https.");
+      }
+
+      if (isProduction) {
+        if (parsed.protocol !== "https:") {
+          problems.push("FRONTEND_URL debe usar https en producción.");
+        }
+        if (isLocalHostname(parsed.hostname)) {
+          problems.push(
+            "FRONTEND_URL no puede apuntar a localhost en producción."
+          );
+        }
+      }
+    }
   }
 
-  if (!process.env.MONGO_DB_URI) {
+  // Conexión a MongoDB.
+  const mongoUri = process.env.MONGO_DB_URI;
+  if (!mongoUri) {
     problems.push("MONGO_DB_URI no está definida.");
+  } else if (!/^mongodb(\+srv)?:\/\//.test(mongoUri)) {
+    problems.push(
+      "MONGO_DB_URI debe empezar con mongodb:// o mongodb+srv://."
+    );
+  }
+
+  // Puerto del servidor.
+  if (process.env.PORT) {
+    const port = Number(process.env.PORT);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      problems.push("PORT debe ser un número entero entre 1 y 65535.");
+    }
+  }
+
+  // Cantidad de saltos de proxy a confiar (0 = sin proxy).
+  if (process.env.TRUST_PROXY) {
+    const hops = Number(process.env.TRUST_PROXY);
+    if (!Number.isInteger(hops) || hops < 0) {
+      problems.push(
+        "TRUST_PROXY debe ser un número entero mayor o igual a 0."
+      );
+    }
   }
 
   if (problems.length === 0) return;
