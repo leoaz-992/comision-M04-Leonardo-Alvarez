@@ -13,25 +13,23 @@ const Inicio = () => {
   },[])
 
 
-  postList?.forEach(post => {
-    post.createdAt = new Date(post.createdAt);
-  });
-
-// Ordena los objetos por fecha de creación
-  postList.sort((a, b) => b.createdAt - a.createdAt);
+// Ordena una copia por fecha de creación sin mutar el estado
+  const sortedPosts = [...(postList ?? [])].sort(
+    (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+  );
 
   return (
       <>
       <h1 className='text-center'>Todas las publicaciones</h1>
-      <div className='row my-2 '>
-      {postList?.length===0?(
-        <>
-        <h2 className="text-center my-3 text-light">No hay publicaciones para mostrar.</h2>
-        <Link className="btn btn-info btn-sm" to={"/crear-post"}>crea una publicacion</Link>
-        </>
-        
-      ):( postList.map((post,i)=>(
-        <div key={i} className='col-lg-6 px-3 py-2'>
+      <div className='row g-3 my-2'>
+      {sortedPosts.length===0?(
+        <div className="col-12 text-center">
+          <h2 className="my-3 empty-state">No hay publicaciones para mostrar.</h2>
+          <Link className="btn btn-info" to={"/crear-post"}>Creá una publicación</Link>
+        </div>
+
+      ):( sortedPosts.map((post,i)=>(
+        <div key={i} className='col-12 col-xl-6 px-3 py-2'>
         <Post post={post} />
         </div>
       )) )}

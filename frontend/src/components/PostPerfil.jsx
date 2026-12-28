@@ -44,14 +44,19 @@ function PostPerfil({post , deletePostid}) {
     
     <Card className='my-2 postCard'>
       <Card.Body>
-        <Card.Title className='fw-bolder fs-3'>{title}</Card.Title>
-        <Image className="p-2" src={imagePost} fluid />
+        <Card.Title className='titlePost'>{title}</Card.Title>
+        <Image
+          className="p-2"
+          src={imagePost}
+          alt={title ? `Imagen de la publicación ${title}` : "Imagen de la publicación"}
+          fluid
+        />
         <Card.Text className='fw-lighter ps-2 postText'>
         {description}
         </Card.Text>
         <ComentsCard content={commentsOfPost}/> 
       </Card.Body>
-      <Card.Footer className="text-muted align-items-center d-flex justify-content-between">
+      <Card.Footer className="text-muted align-items-center d-flex flex-wrap justify-content-between gap-2">
         <div className='postText'>
           {datePost}
         </div>

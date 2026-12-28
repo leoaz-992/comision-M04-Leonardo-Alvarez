@@ -10,7 +10,7 @@ const LayoutComponent = (props) => {
         <>
             <NavbarComponent />
             
-            <Container>
+            <Container className="app-main">
                     { children }
             </Container>
         </>

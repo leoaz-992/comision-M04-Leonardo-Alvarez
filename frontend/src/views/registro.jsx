@@ -6,7 +6,7 @@ const Registro = () => {
   return (
     <>
     <div className="row justify-content-center">
-      <div className="col-md-6 mt-5">
+      <div className="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5 mt-4 mt-md-5">
         <RegistroForm/>
       </div>
     </div>

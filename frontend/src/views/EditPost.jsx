@@ -7,9 +7,11 @@ import { useAuth } from "../context/authContext";
 function NotAuthorMessage() {
   return (
     <div className="row justify-content-center">
-      <div className="col-md-6 mt-5">
+      <div className="col-12 col-md-10 col-lg-7 col-xl-6 mt-4 mt-md-5">
         <h2 className="text-center textTitle">No puedes editar este Post ya que no eres el autor</h2>
-        <Link className='mx-1 btn btn-info btn-sm' to={`/perfil`}>Volver a perfil</Link>
+        <div className="text-center">
+          <Link className='mx-1 btn btn-info btn-sm' to={`/perfil`}>Volver al perfil</Link>
+        </div>
       </div>
     </div>
   );
@@ -19,7 +21,7 @@ function NotAuthorMessage() {
 function EditPostContent({ postId }) {
   return (
     <div className="row justify-content-center">
-      <div className="col-md-6 mt-5">
+      <div className="col-12 col-md-10 col-lg-7 col-xl-6 mt-4 mt-md-5">
         <h1 className="text-center">Editar publicación</h1>
         <EditPostForm idPost={postId} />  
       </div>

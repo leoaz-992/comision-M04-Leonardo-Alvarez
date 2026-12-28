@@ -153,6 +153,7 @@ function EditPostForm({idPost}) {
             <Image
               className="p-2"
               src={resolveImageUrl(post.imageURL)}
+              alt={`Imagen actual de la publicación ${post.title}`}
               fluid
               thumbnail
               style={{ maxHeight: "240px", objectFit: "contain" }}
@@ -174,6 +175,7 @@ function EditPostForm({idPost}) {
               src={preview}
               thumbnail
               fluid
+              alt="Vista previa de la imagen seleccionada"
               className="mt-3"
               style={{ maxHeight: "240px", objectFit: "contain" }}
             />

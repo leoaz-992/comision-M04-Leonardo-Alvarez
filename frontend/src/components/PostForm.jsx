@@ -128,6 +128,7 @@ function PostForm() {
               src={preview}
               thumbnail
               fluid
+              alt="Vista previa de la imagen seleccionada"
               className="mt-3"
               style={{ maxHeight: "240px", objectFit: "contain" }}
             />

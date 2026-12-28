@@ -46,7 +46,7 @@ function Post({post}) {
   return (
     <>
     <Card className='postCard'>
-      <Card.Header className="d-flex justify-content-between px-0 mx-0">
+      <Card.Header className="d-flex flex-wrap justify-content-between align-items-center gap-2 px-0 mx-0">
         <div className="ps-2"><strong>{autorPost}</strong> agregó</div>
       </Card.Header>
       <Card.Body>
@@ -55,21 +55,26 @@ function Post({post}) {
           
         {description}
         </Card.Text>
-        <Image className="p-2" src={imagePost} fluid />
+        <Image
+          className="p-2"
+          src={imagePost}
+          alt={title ? `Imagen de la publicación ${title}` : "Imagen de la publicación"}
+          fluid
+        />
         <ComentsCard content={commentsOfPost}/> 
       </Card.Body>
-      <Card.Footer className="text-muted align-items-center d-flex justify-content-between">
+      <Card.Footer className="text-muted align-items-center d-flex flex-wrap justify-content-between gap-2">
         <div className=''>
           {datePost}
         </div>
       {isAuthenticated?(
           <div className='d-grid gap-2'>
           <ModalComment title={title} postId={postId}/>
-          <Link className='mx-1 btn btn-secondary btn-sm' to={`/post/${postId}`}>ver el post Completo</Link>
+          <Link className='mx-1 btn btn-secondary btn-sm' to={`/post/${postId}`}>Ver el post completo</Link>
           </div>
         ):(
           
-          <Link className='mx-1 btn btn-secondary btn-sm' to={`/post/${postId}`}>ver el post Completo</Link>
+          <Link className='mx-1 btn btn-secondary btn-sm' to={`/post/${postId}`}>Ver el post completo</Link>
         )}
       </Card.Footer>
     </Card>

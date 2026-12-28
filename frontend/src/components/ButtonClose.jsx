@@ -20,8 +20,10 @@ function ButtonClose({textOverlay="",redirectTo="/"}) {
     overlay={<Tooltip id="button-tooltip-2">{text}</Tooltip>}
   >
     {({ ...triggerHandler }) => (
-      <CloseButton onClick={closeForm} variant="white"
-      {...triggerHandler}
+      <CloseButton
+        onClick={closeForm}
+        aria-label={text || "Cerrar"}
+        {...triggerHandler}
       />
     )}
   </OverlayTrigger>

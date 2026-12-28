@@ -57,7 +57,7 @@ export function PostProvider({ children }) {
   const getPosts = async () => {
     try {
       const resp = await getAllPostsRequest();
-      setPostList(resp);
+      setPostList(Array.isArray(resp) ? resp : []);
     } catch (error) {
       setErrorPost(error)
     }
@@ -129,11 +129,15 @@ export function PostProvider({ children }) {
 
 
   const getAllComments=()=>{
-    getAllCommentsRequest().then((response)=>setComments(response)).catch((error)=>setErrorComment(error))
+    getAllCommentsRequest()
+      .then((response)=>setComments(Array.isArray(response) ? response : []))
+      .catch((error)=>setErrorComment(error))
   }
 
   const getCommentsOfPost=(postId)=>{
-    getAllCommentOfPostRequest(postId).then((response)=>setComments(response)).catch((error)=>setErrorComment(error));
+    getAllCommentOfPostRequest(postId)
+      .then((response)=>setComments(Array.isArray(response) ? response : []))
+      .catch((error)=>setErrorComment(error));
   }
 
   const createComment=async (content)=>{

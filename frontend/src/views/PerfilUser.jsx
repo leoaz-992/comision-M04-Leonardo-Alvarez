@@ -37,31 +37,33 @@ function PerfilUser() {
   }
 
   return (
-    <div className="row justify-content-evenly mt-3">
-      <div className="col-7">
+    <div className="row g-4 justify-content-evenly mt-3">
+      <div className="col-12 col-lg-7">
         <h2 className="text-center textTitle">Tus publicaciones</h2>
         <section className='mb-4'>
         {filteredPosts?.length===0?(
         <>
-          <h3 className="text-center my-3">No hay publicaciones para mostrar.</h3>
-          <Link className="btn btn-info btn-sm" to={"/crear-post"}>crea una publicacion</Link>
+          <h3 className="text-center my-3 empty-state">No hay publicaciones para mostrar.</h3>
+          <div className="text-center">
+            <Link className="btn btn-info" to={"/crear-post"}>Creá una publicación</Link>
+          </div>
         </>
       ):( filteredPosts.map((post)=>(
         <PostPerfil post={post} deletePostid={deletePostid} key={post._id}/>
       )))}
         </section>
       </div>
-      <div className="col-5 border-start">
+      <div className="col-12 col-lg-5 perfil-sidebar">
         <h2 className="text-center textTitle">Tus comentarios</h2>
-        {filteredComments && filteredComments.length === 0?("no hiciste comentarios."):(
+        {filteredComments && filteredComments.length === 0?(
+          <p className="text-center empty-state">Todavía no hiciste comentarios.</p>
+        ):(
               filteredComments.map((comment)=>(
-                <div className="row align-items-center" key={comment._id}>
-                  <div className="col-11">
+                <div className="d-flex align-items-start gap-2" key={comment._id}>
+                  <div className="flex-grow-1">
                     <CommentInPost  comment={comment}/>
                   </div>
-                  <div className="col-1">
-                    <DeleteButtom idDelete={comment._id} deleteThis={deleteComment}/>
-                  </div>
+                  <DeleteButtom idDelete={comment._id} deleteThis={deleteComment}/>
                 </div>
               ))
             )}
