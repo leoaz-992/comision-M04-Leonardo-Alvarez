@@ -1,5 +1,6 @@
 const { body, param, validationResult } = require("express-validator");
 const User = require("../models/mongoose/UsuarioModel.js");
+const { RESET_TOKEN_REGEX } = require("../utils/passwordReset.js");
 
 //validar login
 const loginFieldValidations = [
@@ -13,6 +14,33 @@ const loginFieldValidations = [
   body("password")
     .notEmpty()
     .withMessage("la contraseña no puede estar vacia."),
+];
+
+const forgotPasswordFieldValidations = [
+  body("email")
+    .trim()
+    .notEmpty()
+    .withMessage("El email es obligatorio.")
+    .isEmail()
+    .withMessage("El email no es valido.")
+    .isLength({ max: 254 })
+    .withMessage("El email no puede tener más de 254 caracteres."),
+];
+
+const resetPasswordFieldValidations = [
+  body("token")
+    .trim()
+    .notEmpty()
+    .withMessage("El token es obligatorio.")
+    .matches(RESET_TOKEN_REGEX)
+    .withMessage("El token no es válido."),
+  body("newPassword")
+    .notEmpty()
+    .withMessage("La nueva contraseña es obligatoria.")
+    .isLength({ min: 8 })
+    .withMessage("La nueva contraseña debe tener al menos 8 caracteres.")
+    .isLength({ max: 72 })
+    .withMessage("La nueva contraseña no puede tener más de 72 caracteres."),
 ];
 
 const paramsValidator = [
@@ -39,6 +67,8 @@ const validErrorManager = (req, res, next) => {
 
 module.exports = {
   loginFieldValidations,
+  forgotPasswordFieldValidations,
+  resetPasswordFieldValidations,
   paramsValidator,
   validErrorManager,
 };

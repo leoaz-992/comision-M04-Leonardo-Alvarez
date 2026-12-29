@@ -3,6 +3,14 @@ const UsuarioModel = require("./../../models/mongoose/UsuarioModel.js");
 const PostModel = require("../../models/mongoose/postModel.js");
 const CommentModel = require("../../models/mongoose/comentarioModel.js");
 const { deleteLocalImage } = require("../../utils/imageStorage.js");
+const PasswordResetToken = require("../../models/mongoose/PasswordResetTokenModel.js");
+const createAccessToken = require("../../config/jwt.js");
+const { normalizeTokenVersion } = require("../../utils/tokenVersion.js");
+const {
+  SESSION_COOKIE_NAME,
+  getSessionCookieOptions,
+  deriveCsrfToken,
+} = require("../../config/session.js");
 
 const UsuariosController = {};
 
@@ -57,9 +65,26 @@ UsuariosController.editPasswordUser = async (req, res) => {
     }
 
     userFound.password = await bcrypt.hash(newPassword, 12);
+    // Revoca todas las sesiones existentes (TokenVersion deja de coincidir).
+    userFound.tokenVersion = normalizeTokenVersion(userFound.tokenVersion) + 1;
     await userFound.save();
 
-    return res.json({ mensaje: "Contraseña modificada con éxito" });
+    // Los enlaces de recuperación pendientes también dejan de ser válidos.
+    await PasswordResetToken.deleteMany({ usuario: userFound._id });
+
+    // La sesión actual se renueva para no expulsar al usuario que cambió su
+    // propia contraseña; las demás quedan invalidadas.
+    const token = await createAccessToken({
+      id: userFound._id,
+      username: userFound.userName,
+      tokenVersion: userFound.tokenVersion,
+    });
+    res.cookie(SESSION_COOKIE_NAME, token, getSessionCookieOptions());
+
+    return res.json({
+      mensaje: "Contraseña modificada con éxito",
+      csrfToken: deriveCsrfToken(token),
+    });
   } catch (error) {
     return res.status(500).json({
       mensaje: "Ocurrió un error interno al intentar editar la contraseña",

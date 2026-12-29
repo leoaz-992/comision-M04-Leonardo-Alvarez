@@ -25,6 +25,28 @@ const registerLimiter = rateLimit({
   },
 });
 
+// Solicitudes de recuperación de contraseña: 5 por hora por IP.
+const forgotPasswordLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    message: "Demasiadas solicitudes de recuperación. Probá más tarde.",
+  },
+});
+
+// Intentos de restablecer la contraseña: 10 cada 15 minutos por IP.
+const resetPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: {
+    message: "Demasiados intentos. Probá de nuevo en unos minutos.",
+  },
+});
+
 // Límite general para la API. No se aplica a /uploads (las imágenes se sirven
 // antes de este middleware).
 const apiLimiter = rateLimit({
@@ -37,4 +59,10 @@ const apiLimiter = rateLimit({
   },
 });
 
-module.exports = { authLimiter, registerLimiter, apiLimiter };
+module.exports = {
+  authLimiter,
+  registerLimiter,
+  forgotPasswordLimiter,
+  resetPasswordLimiter,
+  apiLimiter,
+};

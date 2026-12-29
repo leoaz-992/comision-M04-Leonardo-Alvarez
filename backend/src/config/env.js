@@ -85,6 +85,40 @@ const validateEnvironment = () => {
     }
   }
 
+  // SMTP para el email de recuperación de contraseña. En producción es
+  // obligatorio para no arrancar sin forma de entregar los enlaces.
+  if (isProduction) {
+    for (const variable of [
+      "SMTP_HOST",
+      "SMTP_PORT",
+      "SMTP_USER",
+      "SMTP_PASS",
+      "MAIL_FROM",
+    ]) {
+      if (!process.env[variable]) {
+        problems.push(`${variable} no está definida.`);
+      }
+    }
+
+    if (process.env.SMTP_PORT) {
+      const smtpPort = Number(process.env.SMTP_PORT);
+      if (
+        !Number.isInteger(smtpPort) ||
+        smtpPort < 1 ||
+        smtpPort > 65535
+      ) {
+        problems.push("SMTP_PORT debe ser un número entero entre 1 y 65535.");
+      }
+    }
+
+    if (
+      process.env.SMTP_SECURE &&
+      !["true", "false"].includes(process.env.SMTP_SECURE)
+    ) {
+      problems.push('SMTP_SECURE debe ser "true" o "false".');
+    }
+  }
+
   // Cantidad de saltos de proxy a confiar (0 = sin proxy).
   if (process.env.TRUST_PROXY) {
     const hops = Number(process.env.TRUST_PROXY);

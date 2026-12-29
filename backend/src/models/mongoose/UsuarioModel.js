@@ -30,7 +30,17 @@ const UsuarioSchema = new Schema({
     required: true,
   },
   avatarURL: String,
+  tokenVersion: {
+    type: Number,
+    default: 0,
+    min: 0,
+  },
 });
+
+// Búsqueda de email sin distinguir mayúsculas/minúsculas (collation de MongoDB).
+UsuarioSchema.statics.findByEmailCaseInsensitive = function (email) {
+  return this.findOne({ email }).collation({ locale: "en", strength: 2 });
+};
 
 const UsuarioModel = model("Usuario", UsuarioSchema);
 

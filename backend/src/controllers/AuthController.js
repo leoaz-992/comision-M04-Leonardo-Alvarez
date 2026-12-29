@@ -8,6 +8,7 @@ const {
   getClearSessionCookieOptions,
   deriveCsrfToken,
 } = require("../config/session.js");
+const { normalizeTokenVersion } = require("../utils/tokenVersion.js");
 
 const AutenticacionController = {};
 
@@ -42,6 +43,7 @@ AutenticacionController.registrarUsuario = async (req, res) => {
     const token = await createAccessToken({
       id: userSaved._id,
       username: userSaved.userName,
+      tokenVersion: normalizeTokenVersion(userSaved.tokenVersion),
     });
     //crea una cookie y guarda el token
     res.cookie(SESSION_COOKIE_NAME, token, getSessionCookieOptions());
@@ -78,6 +80,7 @@ AutenticacionController.loginUsuario = async (req, res) => {
     const token = await createAccessToken({
       id: userFound._id,
       username: userFound.userName,
+      tokenVersion: normalizeTokenVersion(userFound.tokenVersion),
     });
     //crea una cookie con el token
     res.cookie(SESSION_COOKIE_NAME, token, getSessionCookieOptions());
@@ -104,7 +107,10 @@ AutenticacionController.verifyToken = async (req, res) => {
     const decoded = jwt.verify(token, TOKEN_SECRET_KEY);
 
     const userFound = await User.findById(decoded.id);
-    if (!userFound) {
+    const sessionVersion = normalizeTokenVersion(decoded.tokenVersion);
+    const userVersion = normalizeTokenVersion(userFound?.tokenVersion);
+
+    if (!userFound || sessionVersion !== userVersion) {
       res.clearCookie(SESSION_COOKIE_NAME, getClearSessionCookieOptions());
       return res.sendStatus(401);
     }
