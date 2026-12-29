@@ -54,6 +54,11 @@ const LoginForm =()=>{
            {formErrors.password && <span className="errorFormInvalid">{formErrors.password.message}</span>}
         </Col>
       </Form.Group>
+      <div className="d-flex justify-content-end mb-2">
+        <Link to="/recuperar-password" className="text-decoration-none linkText">
+          ¿Olvidaste tu contraseña?
+        </Link>
+      </div>
       <div className="d-grid gap-2">
         <Button type="Submit">Inicia sesión</Button>
       </div>
